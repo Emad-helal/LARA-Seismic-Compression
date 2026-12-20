@@ -8,9 +8,11 @@ This repository accompanies the revision of 20 December 2026. Earlier v2
 notebooks and result files are retained for provenance under `legacy_v2/` and
 should not be used for current numbers.
 
-Archived code releases: Zenodo concept DOI
-[10.5281/zenodo.20172321](https://doi.org/10.5281/zenodo.20172321). The
-revision artefacts described below are distributed in GitHub release `v3.0.0`.
+Archived code releases: an earlier release (v2.0.0) is archived in Zenodo
+under concept DOI
+[10.5281/zenodo.20172321](https://doi.org/10.5281/zenodo.20172321). A
+revision-3 Zenodo version has not yet been deposited. The revision-3
+artefacts described below are distributed in GitHub release `v3.0.0`.
 
 ## What is in revision 3
 
@@ -113,9 +115,11 @@ constants at the top of each script for other machines.
 
 The 67 checkpoints are distributed as a release asset:
 
-`LARA_revision_v3.0.0_checkpoints.zip` (811 MB), attached to GitHub release
+`LARA_revision_v3.0.0_checkpoints.zip` (850,432,018 bytes; SHA-256
+`4608ea11115b89e4d74d48b7b0af09ebe401a81cc460b9120284c6519edc4cf4`), attached to GitHub release
 `v3.0.0`, with per-file SHA-256 hashes in
-`LARA_revision_v3.0.0_checkpoint_manifest.csv`.
+`LARA_revision_v3.0.0_checkpoint_manifest.csv` (SHA-256
+`bb274685f130436edd41bc97cbf8538185b2e25ed9707c622c12bcba660dc969`).
 
 | Group | Count | Contents |
 |---|---:|---|
