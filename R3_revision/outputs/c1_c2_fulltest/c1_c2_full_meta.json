@@ -1,0 +1,10 @@
+{
+  "n_traces": 2509,
+  "n_eval": null,
+  "test_indices_sha256_note": "assigned via common.load_test_subset, same order as base_full_test",
+  "ckpt_c1": "D:\\Post_Doctor\\Dr. Mostafa\\Enhanced_Residual_Autoencoder\\Dr. Omar\\Review_07122026\\Final GPU Run\\R2_C1_ablation\\ckpts",
+  "ckpt_c2": "D:\\Post_Doctor\\Dr. Mostafa\\Enhanced_Residual_Autoencoder\\Dr. Omar\\Review_07122026\\Final GPU Run\\R2_C2_training_budget\\ckpts",
+  "threads": 20,
+  "batch_size": 256,
+  "elapsed_seconds": 249.1
+}

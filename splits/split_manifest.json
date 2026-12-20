@@ -1,0 +1,26 @@
+{
+  "seed": 42,
+  "component": 2,
+  "min_magnitude": 2.5,
+  "max_distance_km": 60,
+  "n_samples": 1500,
+  "filter": "earthquake_local, source_magnitude > 2.5, source_distance_km <= 60, hdf5 length >= 1500",
+  "n_pool": 25091,
+  "n_train": 20073,
+  "n_val": 2509,
+  "n_test": 2509,
+  "split_rule": "two-stage train_test_split on np.arange(n_pool), random_state=42; test_size=int(0.10*n), val_size=int(0.10*n), train_size=n-test-val",
+  "test_order_note": "test CSV preserves the order returned by sklearn, matching the notebook's test_dataset",
+  "files": {
+    "valid_pool": "D:\\Post_Doctor\\Dr. Mostafa\\Enhanced_Residual_Autoencoder\\Dr. Omar\\Review_07122026\\R2_C5_reproducibility\\outputs\\valid_pool.csv",
+    "train": "D:\\Post_Doctor\\Dr. Mostafa\\Enhanced_Residual_Autoencoder\\Dr. Omar\\Review_07122026\\R2_C5_reproducibility\\outputs\\split_seed42_train.csv",
+    "val": "D:\\Post_Doctor\\Dr. Mostafa\\Enhanced_Residual_Autoencoder\\Dr. Omar\\Review_07122026\\R2_C5_reproducibility\\outputs\\split_seed42_val.csv",
+    "test": "D:\\Post_Doctor\\Dr. Mostafa\\Enhanced_Residual_Autoencoder\\Dr. Omar\\Review_07122026\\R2_C5_reproducibility\\outputs\\split_seed42_test.csv"
+  },
+  "sha256": {
+    "valid_pool": "2f12117f14064de1cdd18b0160c16e90c73c3fc63b52df61e18e4883fd179ee9",
+    "train": "b4ecd3ff2c7e4c237964159911e6f15dc0342e8b7d33b0da327ae8a7943a24d1",
+    "val": "326b050213622066ca45775911159c2273071bba69d2202526bb81db4f32a813",
+    "test": "014b95530bc4e81d81c810f3b51a8e2acb829121a9c5a0c3dbca1dd14299a0dd"
+  }
+}

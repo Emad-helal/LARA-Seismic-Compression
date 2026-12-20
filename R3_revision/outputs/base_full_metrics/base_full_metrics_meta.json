@@ -1,0 +1,23 @@
+{
+  "n_traces": 2509,
+  "n_eval": null,
+  "ckpt_dir": "D:\\Post_Doctor\\Dr. Mostafa\\Enhanced_Residual_Autoencoder\\Dr. Omar\\Review_07122026\\R2_C1_ablation\\ckpts",
+  "models": [
+    "LARA",
+    "GeneralizedAutoencoder",
+    "AE_PureConcat"
+  ],
+  "crs": [
+    2,
+    3,
+    5,
+    10,
+    15,
+    20,
+    30,
+    50,
+    60,
+    100
+  ],
+  "elapsed_seconds": 1309.8
+}

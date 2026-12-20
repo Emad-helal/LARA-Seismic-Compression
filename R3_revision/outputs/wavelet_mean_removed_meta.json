@@ -1,0 +1,31 @@
+{
+  "n_traces": 2509,
+  "use_all_test": true,
+  "n_eval": null,
+  "wavelets": [
+    "db4",
+    "sym8",
+    "coif3"
+  ],
+  "crs": [
+    2,
+    3,
+    5,
+    10,
+    15,
+    20,
+    30,
+    50,
+    60,
+    100
+  ],
+  "variants": [
+    "raw",
+    "mean_removed",
+    "mean_sideinfo"
+  ],
+  "side_bits_per_trace": 32,
+  "source_bits_per_sample": 32,
+  "nominal_payload_bits_per_coeff": 64,
+  "elapsed_seconds": 275.8
+}

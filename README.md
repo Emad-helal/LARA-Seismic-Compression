@@ -1,289 +1,142 @@
-# LARA — Seismic Waveform Compression
+# LARA — Seismic Waveform Compression (revision 3)
 
-Reference implementation for **LARA**, the *Light Autoencoder for Reconstruction
-and Analysis*, a fixed-length codec for seismic waveforms submitted to
-**Scientific Reports**.
+Reference code, split files, checkpoints, and evaluation outputs for the
+Scientific Reports manuscript **"Seismic Waveform Compression Using a Light
+Attention-Enhanced Residual Autoencoder"** (LARA).
 
----
+This repository accompanies the revision of 20 December 2026. Earlier v2
+notebooks and result files are retained for provenance under `legacy_v2/` and
+should not be used for current numbers.
 
-## Result in one table
+Archived code releases: Zenodo concept DOI
+[10.5281/zenodo.20172321](https://doi.org/10.5281/zenodo.20172321). The
+revision artefacts described below are distributed in GitHub release `v3.0.0`.
 
-Reconstruction SNR in dB on the held-out STEAD evaluation set (mean of per-trace
-values; standard deviation across traces in parentheses). Full table, including
-CC, SSIM and PSNR, is `results/model_comparison_results.csv`.
+## What is in revision 3
 
-| Model | CR=2 | CR=5 | CR=20 | CR=100 |
-|---|---|---|---|---|
-| **LARA** | 39.66 (5.39) | 31.17 (7.04) | 19.28 (3.40) | 16.16 (2.49) |
-| Generalized Autoencoder | 38.15 (5.29) | 29.47 (5.92) | 18.94 (3.32) | 15.87 (2.40) |
-| AE_PureConcat | 34.99 (3.91) | 22.65 (5.07) | 16.95 (2.66) | 15.71 (2.30) |
-| Wavelet db4 | 60.02 (14.09) | 35.97 (7.07) | 21.92 (3.80) | 3.05 (0.75) |
+The previous release contained a single 200-trace evaluation of the ablation
+and codec controls and reported only raw SNR for the nominal comparison. The
+current revision adds:
 
-Three findings are worth stating plainly, because each would otherwise be read
-the other way:
+- Full-test evaluation on all **2,509 held-out STEAD test traces** of the three
+  learned models, the best mean-removed wavelet, and the raw/mean-removed
+  wavelet control at all ten nominal ratios (CR = 2, 3, 5, 10, 15, 20, 30, 50,
+  60, 100).
+- **Zero-mean SNR** and Pearson correlation coefficient (CC) beside raw SNR.
+  Raw SNR on min–max-normalised traces is sensitive to the positive offset;
+  zero-mean SNR and CC remove it.
+- Full-test (2,509 traces) evaluation of the fixed-capacity component-removal
+  ablation (27 checkpoints: six ratios for four arms and three high ratios for
+  the third-block arm) and the unified-training-budget control (10 checkpoints
+  at CR = 2, 10, 20, 50, 100).
+- Full-test paired Wilcoxon, paired t, bootstrap-CI, and efficiency summaries.
+- Archived trained checkpoints (67 files; see below) and SHA-256 manifests.
 
-1. **There is no optimal intermediate ratio.** SNR decreases monotonically with
-   the compression ratio across all ten ratios tested. A ratio of 20 is not
-   special: it sits in the least favourable part of the range.
-2. **LARA is not the best method at every ratio.** The wavelet compressors are
-   more accurate up to a ratio of about 30 and are free of trained parameters.
-   Above CR≈30 they fail (correlation below 0.07 at CR=50), and LARA is the only
-   method tested that still preserves waveform shape.
-3. **Parameter count and accuracy are both regime-dependent.** LARA is the
-   smallest learned model below CR=20, and the most accurate learned model at
-   every ratio.
+The loss-function ablation and the measured-rate controls remain on the first
+200 held-out traces; all captions and scripts mark this explicitly.
 
----
+## Main full-test results
+
+Mean SNR / zero-mean SNR (dB) / correlation coefficient on all 2,509 test
+traces for the published LARA checkpoints and the best mean-removed wavelet
+(SYM8 for CR ≤ 20, DB4 for CR ≥ 30, with the per-trace mean stored as 32-bit
+side information):
+
+| CR | LARA SNR / zmSNR / CC | Mean-removed wavelet SNR / zmSNR / CC |
+|---:|---|---|
+| 2 | 39.70 / 24.64 / 0.9947 | 61.34 / 46.21 / 0.9997 |
+| 5 | 31.28 / 16.15 / 0.9604 | 37.62 / 22.49 / 0.9916 |
+| 10 | 23.19 / 8.06 / 0.8667 | 28.85 / 13.71 / 0.9656 |
+| 20 | 19.13 / 4.02 / 0.7236 | 23.80 / 8.65 / 0.9103 |
+| 50 | 16.71 / 1.56 / 0.4885 | 20.03 / 4.89 / 0.7984 |
+| 100 | 16.07 / 0.93 / 0.3741 | 18.32 / 3.17 / 0.6942 |
+
+Key interpretation:
+
+1. The mean-removed wavelet is more accurate than LARA at every nominal ratio
+   (by 2.24–21.64 dB across all ten ratios; `R3_revision/outputs/comparison/`).
+2. The apparent collapse of the raw wavelet at CR ≥ 50 is a min–max
+   normalisation artefact: removing the mean and restoring it from 32 bits
+   removes the collapse (`wavelet_mean_removed_summary.csv`).
+3. LARA is the highest-SNR learned model in the evaluated runs at all ten
+   ratios (by 0.26–2.49 dB over the best other learned model) and the most
+   parameter-efficient overall (23.75 mean SNR and 13.4 dB per million
+   parameters). However, the 0.26–0.28 dB margins at CR = 50–100 are no larger
+   than the 0.28 dB difference between the published LARA run and a separate
+   same-recipe LARA run (`R3_revision/outputs/c1_c2_fulltest/`), so high-ratio
+   learned-model rankings are **not** claimed as seed-robust.
+4. Component-removal effects are ratio-specific. At CR = 100 no single removal
+   is materially worse than full LARA; removing attention is 0.16 dB higher in
+   SNR, and removing the third block lowers parameters from 0.681 M to 0.331 M
+   and FLOPs from 295.1 M to 233.5 M without accuracy loss. At CR = 50 every
+   single removal is below full LARA (residual −0.27 dB, attention −0.22 dB,
+   filled bottleneck −0.40 dB, third block −0.31 dB).
+5. The unified-budget control keeps LARA above both retrained baselines at
+   CR = 2, 10, 20, 50, 100, but the 0.25 and 0.28 dB margins at CR = 50 and 100
+   are within the observed run-to-run difference.
+
+Limitations: no multi-seed training was performed; no CR = 30 run exists for
+the component-removal or unified-budget controls; the external TXED, INSTANCE
+and DAS runs retain aggregate raw SNR and CC but not per-trace reconstructions,
+so zero-mean SNR could not be recomputed for them.
 
 ## Repository layout
 
 ```
-LARA-Seismic-Compression/
-├── notebooks/
-│   ├── Final_LARA_27092026.ipynb            # main study: LARA, baselines, wavelet codecs
-│   ├── Final_Ablation_27092026.ipynb         # 5-arm component ablation
-│   ├── LARA_Q_12102026.ipynb                 # quantization and entropy-coding sweep
-│   ├── LARA_TEXAS_Validation_25102026.ipynb  # frozen-checkpoint TXED validation
-│   ├── LARA_Instance_Validation_20102026.ipynb  # frozen-checkpoint INSTANCE validation
-│   └── LARA-Q2_Das_Validation.ipynb          # frozen-checkpoint DAS validation
-├── scripts/
-│   ├── Final_LARA_pipeline_27092026.py       # architecture figure (Fig. 1)
-│   ├── Final_LARA_param_vs_cr_27092026.py    # parameter-count figure (Fig. 6)
-│   ├── Final_LARA_recon_figures_27092026.py  # reconstruction figures (Figs. 3-5)
-│   ├── Final_LARA_bps_analysis_27092026.py   # bit-rate analysis (§2.9, Table 4)
-│   ├── arithcoder.py                         # range coder used by the above
-│   ├── Final_LARA_compute_bench_27092026.py  # FLOPs / CPU / GPU cost (§2.10)
-│   ├── extract_subnormal_fraction.py         # §2.10 subnormal claim, from checkpoints only
-│   ├── build_loss_ablation_LARA_27092026.py  # 7-objective loss ablation (§2.8, Table 3)
-│   ├── Final_Ablation_27092026_build.py      # assembles the component-ablation notebook
-│   ├── Final_Ablation_27092026_runcells.py   # notebook cell splitter used by the above
-│   ├── build_bps_docx.py, build_cost_docx.py, build_cost_gpu_docx.py
-│   │                                         # builders for the technical notes
-│   ├── build_reviewer_response_docx.py       # response-letter builder
-│   ├── fix_bench_csv_units_27092026.py       # unit harmonisation for the cost CSVs
-│   ├── treemanifest.py                       # directory inventory
-│   ├── audit_numbers.py                      # re-derives the result claims
-│   └── audit_architecture.py                 # checks the model description
-├── results/                                  # CSVs the audits are checked against
-│   ├── manuscript_claims.json                # the values the manuscript prints
-│   ├── das_validation_summary.csv
-│   ├── txed_validation_summary.csv
-│   └── instance_validation_summary.csv
-├── figures/                                  # corrected and newly added figures
+.
+├── R3_revision/
+│   ├── R3_*.py                     # full-test evaluation and table scripts
+│   └── outputs/
+│       ├── base_full_test/         # learned models, 2,509 traces
+│       ├── base_full_metrics/      # same plus SSIM, PSNR, MSE, MAE
+│       ├── c1_c2_fulltest/         # component-removal and unified-budget results
+│       ├── comparison/             # paired tests and efficiency summaries
+│       ├── wavelet_mean_removed_summary.csv
+│       ├── wavelet_mean_removed_per_trace.csv.gz
+│       └── ...
+├── splits/                         # exact seed-42 train/val/test name lists
+├── LARA_revision_v3.0.0_checkpoint_manifest.csv
+├── build_checkpoint_archive.py     # regenerates the checkpoint archive/manifest
+├── legacy_v2/                      # previous notebooks/results, for provenance only
 ├── requirements.txt
-└── LICENSE                                   # MIT
+└── LICENSE
 ```
 
+The evaluation scripts in `R3_revision/` read from a local workspace layout
+with the original STEAD HDF5 file at `D:\STEAD\merged.hdf5` and the original
+checkpoint/result folders (`R2_C1_ablation/`, `Final GPU Run/`). They are
+provided as the exact scripts used for the revision outputs; adapt the path
+constants at the top of each script for other machines.
 
-Notebook outputs have been stripped so the repository stays small; every cell
-re-executes to regenerate them. Checkpoints are **not** redistributed — they are
-several hundred megabytes — but `extract_subnormal_fraction.py` will read them if
-you place them under `seismic 26 9 2026/ckpts/`.
+## Checkpoints
 
----
+The 67 checkpoints are distributed as a release asset:
 
-## Setup
+`LARA_revision_v3.0.0_checkpoints.zip` (811 MB), attached to GitHub release
+`v3.0.0`, with per-file SHA-256 hashes in
+`LARA_revision_v3.0.0_checkpoint_manifest.csv`.
 
-```bash
-git clone https://github.com/Emad-helal/LARA-Seismic-Compression.git
-cd LARA-Seismic-Compression
-pip install -r requirements.txt
-```
+| Group | Count | Contents |
+|---|---:|---|
+| `base_published/` | 30 | Published LARA (10), Generalized Autoencoder (10), AE_PureConcat (10) |
+| `component_removal_single_runs/` | 27 | Full LARA + four removals (CR = 2, 5, 10, 20, 50, 100) and third-block removal (CR = 50, 60, 100) |
+| `unified_budget_single_runs/` | 10 | Two baselines retrained with the LARA recipe at CR = 2, 10, 20, 50, 100 |
 
-### Dataset
+The component-removal full LARA arm is a separate same-recipe training run, not
+the published LARA checkpoint. High-ratio LARA checkpoints contain many
+subnormal float32 weights; CPU evaluation should enable flush-to-zero
+(`torch.set_flush_denormal(True)`) to avoid pathological slowdowns.
 
-The **STanford Earthquake Dataset** (STEAD), filtered to local earthquakes within
-60 km and magnitude greater than 2.5. Download from
-<https://github.com/smousavi05/STEAD>.
+## Data
 
-`merged.csv` and `merged.hdf5` are not redistributable, so they are not included.
-Place them on the default path or override it:
+- **STEAD**: <https://github.com/smousavi05/STEAD>
+- **TXED**: <https://doi.org/10.1785/0220230327>
+- **INSTANCE**: <https://doi.org/10.5194/essd-13-5509-2021>
+- **Utah FORGE DAS**: <https://doi.org/10.1785/0220220117>
 
-```python
-csv_file  = r"D:\STEAD\merged.csv"
-file_name = r"D:\STEAD\merged.hdf5"
-```
-
----
-
-## Reproducing the main study
-
-```python
-import os
-os.environ["FINAL_LARA_SMOKE"] = "0"   # "1" for a fast end-to-end smoke test
-```
-
-then run `notebooks/Final_LARA_27092026.ipynb` top to bottom.
-
-| | |
-|---|---|
-| Magnitude filter | > 2.5 |
-| Distance filter | ≤ 60 km |
-| Component | vertical only |
-| Traces after filtering | 25,091 |
-| Split | 80 / 10 / 10 → 20,073 / 2,509 / 2,509 |
-| Compression ratios | 2, 3, 5, 10, 15, 20, 30, 50, 60, 100 |
-| Epochs | 120, uniform across models and ratios |
-| Batch size | 64 |
-| Seed | 42 (both split stages) |
-
-### The architecture
-
-LARA is a `pyramid_funnel32` residual autoencoder with a **flat** bottleneck.
-The latent is a vector in **R^(1500/CR)** — it is not a spatial map, so no
-downsampling factor applies to it.
-
-| | |
-|---|---|
-| Stem | 32 channels |
-| Residual blocks | 32 → 64 → 128 → (256 when CR > 30) |
-| Attention | Channel-wise, on each residual block |
-| Bottleneck | Single projection, then **filled** to the target latent length |
-| Decoder | Six-level channel pyramid, **not** a mirror of the encoder |
-
-One model is trained per compression ratio; the widths do not change with the
-ratio, only the latent length does.
-
-### Baselines
-
-`GeneralizedAutoencoder`, `AE_PureConcat`, and the wavelet codecs **db4**,
-**sym8**, **coif3**.
-
----
-
-## Verifying the published numbers
-
-This is the part we would ask a reviewer to run first.
-
-```bash
-python scripts/audit_numbers.py
-```
-
-It re-derives **390 quantitative claims** — every value in the results tables,
-the prose, and the analysis sections — from the CSVs in `results/` and the
-values recorded in `results/manuscript_claims.json`, and exits non-zero if any
-of them disagrees. On this release:
-
-```
-CHECKS RUN: 390    FAILURES: 0
-```
-
-The LaTeX source is not redistributed. The claims file records only the values
-the manuscript prints, so the audit does not need the source.
-
-There is a second script, for the description of the model rather than its
-results:
-
-```bash
-python scripts/audit_architecture.py
-```
-
-It instantiates the released `LARA` class at every ratio on the sweep and
-compares the tensor shapes, channel widths, latent sizes, compression ratios
-and residual activation order with the values recorded in
-`results/manuscript_claims.json` — 163 checks:
-
-```
-CHECKS RUN: 163    FAILURES: 0
-```
-
-This exists because architecture prose drifts in a way result files cannot
-detect. The manuscript once stated the channel width entering the bottleneck as
-256 and 512 where the model produces 128 and 256, and wrote the bottleneck input
-as a fixed stage index that the conditional encoder block invalidates. Neither
-error appears in any CSV, so neither was visible to `audit_numbers.py`. This
-script needs PyTorch, which the notebooks already depend on; where PyTorch is
-absent it reports that it is skipping and exits successfully, so the script above
-stays runnable on a bare NumPy/pandas install.
-
-The checks this enforces include:
-
-- **Exact compression ratio.** Every trained model's latent width is *measured*,
-  not assumed. A run aborts if any model disagrees with its target ratio.
-- **Architecture fingerprint.** The analysis scripts embed the `LARA` class and
-  verify its SHA-256 digest against the trained architecture, so a figure cannot
-  be produced from a model that has drifted from the one that was trained.
-- **Checkpoint re-verification.** The bit-rate and loss-ablation scripts reload
-  the published checkpoints, recompute the reported reconstruction quality, and
-  compare it against the published table before drawing anything.
-- **Every cell of the results tables, not just spot checks.** All 96 cells of
-  Table 1, including the standard-deviation rows, are re-derived from
-  `model_comparison_results.csv`.
-- **External validation summaries.** `results/das_validation_summary.csv`,
-  `results/txed_validation_summary.csv` and
-  `results/instance_validation_summary.csv` are the per-checkpoint summaries
-  for the three external validations. The INSTANCE panel is exploratory; its
-  table values are interpolated from the saved P-aligned envelopes.
-- **The subnormal-weight finding, recomputed.** §2.10 reports that 23.1–52.9% of
-  LARA's stored parameters at CR ≥ 50 are subnormal, and exactly 0.00% for both
-  baselines. That quantity depends only on the tensors, so
-  `extract_subnormal_fraction.py` reproduces it straight from the checkpoints:
-
-  ```bash
-  python scripts/extract_subnormal_fraction.py
-  ```
-
----
-
-## The loss-function ablation
-
-`scripts/build_loss_ablation_LARA_27092026.py` trains LARA from scratch under
-seven objectives — MSE, STFT, STFT+arrival, STFT+phase, STFT+wavelet,
-STFT+phase+arrival, NCC+arrival — over the full ratio grid, with deterministic
-cuDNN kernels.
-
-```bash
-python scripts/build_loss_ablation_LARA_27092026.py --smoke     # quick check
-python scripts/build_loss_ablation_LARA_27092026.py --cr 5,10   # real runs
-```
-
-`--data-csv` / `--data-h5` override the dataset location. This script does not
-load the published checkpoints: each arm is trained independently, so the
-comparison is between objectives and not between initialisations.
-
----
-
-## Known limitations
-
-These are properties of the study, stated so they are not mistaken for results:
-
-- **Single run per configuration.** Every reported error bar is the dispersion
-  **across evaluation traces**, not across training runs. Several margins,
-  including the 0.22–0.52 dB by which LARA leads the better baseline above CR=10,
-  are of the same order as that dispersion and are not claimed to be individually
-  significant. Separating the two requires repeated training.
-- **Absolute amplitude is not preserved.** Traces are rescaled to `[0, 1]` by
-  their own min/max before encoding. The codec preserves waveform *shape*.
-- **Distribution shift is tested only zero-shot.** The TXED, INSTANCE and
-  distributed acoustic sensing results come from applying STEAD-trained models
-  directly to unseen regions, with no fine-tuning or retraining. That bounds the
-  effect of domain shift, but it does not separate it from differences in
-  acquisition system and instrumentation.
-- **Most of the bit-rate gain is quantization, not entropy coding.** Quantizer
-  depth gives 4.14–9.04× at ≤0.41 dB; the arithmetic coder's own contribution
-  over fixed-width ranges from −6% to +13%, and is *worse* than fixed-width at
-  CR 50, 60 and 100.
-- **Subnormal weights at high ratios.** 23.1–52.9% of LARA's stored float32
-  parameters lie in the subnormal range at CR ≥ 50. On a CPU without
-  flush-to-zero this is severe (CR=50 encode: 2.78 ms flushed vs 1328.60 ms as
-  deployed). It affects the trained weights, not the architecture.
-
----
-
-## Citation
-
-```bibtex
-@article{helal2026lara,
-  title   = {Seismic Waveform Compression Using a Light Attention-Enhanced
-             Residual Autoencoder},
-  author  = {Helal, Emad B. and Hafez, Ali G. and Khan, Rizwan and
-             Ibrahim, Mostafa M.},
-  journal = {Scientific Reports},
-  year    = {2026},
-  note    = {Under review}
-}
-```
+Raw waveforms are not redistributed in this repository. `splits/` provides the
+exact trace-name partitions used for the published run.
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT License. See `LICENSE`.
