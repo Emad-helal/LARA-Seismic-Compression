@@ -95,6 +95,7 @@ so zero-mean SNR could not be recomputed for them.
 │       ├── wavelet_mean_removed_per_trace.csv.gz
 │       └── ...
 ├── splits/                         # exact seed-42 train/val/test name lists
+│   └── evaluation_trace_indices.csv # all 2,509 test indices + control_200 flag
 ├── LARA_revision_v3.0.0_checkpoint_manifest.csv
 ├── build_checkpoint_archive.py     # regenerates the checkpoint archive/manifest
 ├── legacy_v2/                      # previous notebooks/results, for provenance only
